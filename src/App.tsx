@@ -18,6 +18,8 @@ type Auction = {
 	base: number;
 	min: number;
 	description: string;
+	notes?: string;
+	needsLogin?: boolean;
 	images: string[];
 	distance: number | null;
 	firstSeen: string;
@@ -102,7 +104,14 @@ function AuctionCard({ a, onOpenPhoto }: { a: Auction; onOpenPhoto: (images: str
 				</button>
 				{open && (
 					<div className="details">
-						<p>{a.description || 'Sem descrição.'}</p>
+						<p className="text">{a.description || 'Sem descrição.'}</p>
+						{a.notes && a.notes !== a.description && (
+							<>
+								<h3>Mais informação</h3>
+								<p className="text">{a.notes}</p>
+							</>
+						)}
+						{a.needsLogin && <p className="warn">⚠️ Faltam detalhes: a lista de bens só aparece depois de entrar no e-leiloes.pt.</p>}
 						<p>
 							Valor base {euro.format(a.base)} · Valor mínimo {euro.format(a.min)}
 						</p>

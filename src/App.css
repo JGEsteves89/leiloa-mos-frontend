@@ -189,3 +189,7 @@ main {
 	object-fit: contain;
 	scroll-snap-align: center;
 }
+
+.details .text { white-space: pre-line; }
+.details h3 { font-size: 0.95rem; margin: 0.8rem 0 0.3rem; }
+.details .warn { color: #ffc107; font-size: 0.9rem; }

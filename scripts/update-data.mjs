@@ -22,6 +22,10 @@ const get = async (path, tries = 3) => {
 	}
 };
 
+// "Needs login details": an inheritance share where the public text is too short to say what is in it.
+const needsLogin = (e) =>
+	/heran|hereditári|quinh/i.test(`${e.title} ${e.subType} ${e.description}`) && e.notes.length < 80 && e.description.length < 600;
+
 const km = (lat, lon) => {
 	if (!lat || !lon) return null;
 	const rad = (x) => (x * Math.PI) / 180;
@@ -45,6 +49,7 @@ const fromDetail = (it) => ({
 	base: it.valorBase,
 	min: it.valorMinimo,
 	description: (it.descricao || '').trim(),
+	notes: (it.observacoes || '').trim(), // extra text, e.g. the list of assets in an inheritance
 	images: (it.fotos || []).map((f) => API + f.image),
 	lat: num(it.coordenadasLAT),
 	lon: num(it.coordenadasLON),
@@ -66,9 +71,9 @@ await Promise.all(
 	Array.from({ length: CONCURRENCY }, async () => {
 		for (let o; (o = queue.shift()); ) {
 			let entry = known.get(o.referencia);
-			if (!entry) {
+			if (!entry || entry.notes === undefined) { // new, or saved before the "notes" field existed
 				try {
-					entry = { ...fromDetail((await get(`Eventos/${o.referencia}/`)).item), firstSeen: now };
+					entry = { ...fromDetail((await get(`Eventos/${o.referencia}/`)).item), firstSeen: entry?.firstSeen || now };
 				} catch (err) {
 					failed++;
 					console.warn('Skip', o.referencia, err.message);
@@ -79,6 +84,8 @@ await Promise.all(
 			entry.lat = num(o.coordenadasLAT) ?? entry.lat;
 			entry.lon = num(o.coordenadasLON) ?? entry.lon;
 			entry.distance = km(entry.lat, entry.lon);
+			if (needsLogin(entry)) entry.needsLogin = true;
+			else delete entry.needsLogin; // login details (when read later) go in entry.extra and are kept
 			result.push(entry);
 		}
 	})
