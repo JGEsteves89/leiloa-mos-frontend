@@ -4,7 +4,21 @@ import { Modal } from 'react-bootstrap';
 import './App.css';
 
 const DATA_URL = process.env.REACT_APP_DATA_URL || 'https://raw.githubusercontent.com/JGEsteves89/leiloa-mos-frontend/main/data/leiloamos.json';
+const SEL_URL = DATA_URL.replace('leiloamos.json', 'selected.json');
 const PAGE = 20;
+
+type Pick = {
+	id: string;
+	added: string;
+	nota: number;
+	vale: boolean;
+	porque: string;
+	conteudo: string;
+	valor2m: number | null;
+	mercado: { modelo?: string; min?: number; tipico?: number; max?: number; fonte?: string } | null;
+	risco: string;
+	loginPending: boolean;
+};
 
 type Auction = {
 	id: string;
@@ -21,7 +35,16 @@ type Auction = {
 	notes?: string;
 	needsLogin?: boolean;
 	address?: string;
-	extra?: { read: string; docs: string[]; facts: string[]; what?: string; buyingFacts?: string[]; props?: { label: string; maps: string }[]; address?: string; maps?: string };
+	extra?: {
+		read: string;
+		docs: string[];
+		facts: string[];
+		what?: string;
+		buyingFacts?: string[];
+		props?: { label: string; maps: string }[];
+		address?: string;
+		maps?: string;
+	};
 	images: string[];
 	distance: number | null;
 	lat?: number | null;
@@ -67,14 +90,25 @@ function endsIn(end: string) {
 }
 
 // Filters live in the address (#t=Imóvel&km=50&s=end&q=casa) so reload and sharing keep them.
-type Filters = { t: string; km: number; s: string; q: string };
+type Filters = { t: string; km: number; s: string; q: string; sel: boolean };
 function readFilters(): Filters {
 	const p = new URLSearchParams(window.location.hash.slice(1));
-	return { t: p.get('t') || '', km: p.has('km') ? +p.get('km')! : 50, s: SORTS[p.get('s') || ''] ? p.get('s')! : 'end', q: p.get('q') || '' };
+	return {
+		t: p.get('t') || '',
+		km: p.has('km') ? +p.get('km')! : 50,
+		s: SORTS[p.get('s') || ''] ? p.get('s')! : 'end',
+		q: p.get('q') || '',
+		sel: p.get('sel') === '1',
+	};
 }
 
 const mapsLink = (a: Auction) =>
-	a.extra?.maps || (a.lat != null && a.lon != null ? `https://www.google.com/maps/search/?api=1&query=${a.lat},${a.lon}` : a.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.address)}` : '');
+	a.extra?.maps ||
+	(a.lat != null && a.lon != null
+		? `https://www.google.com/maps/search/?api=1&query=${a.lat},${a.lon}`
+		: a.address
+			? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.address)}`
+			: '');
 
 function Photos({ images, onOpen }: { images: string[]; onOpen: (i: number) => void }) {
 	if (!images.length) return <div className="no-photo">Sem fotos</div>;
@@ -87,7 +121,7 @@ function Photos({ images, onOpen }: { images: string[]; onOpen: (i: number) => v
 	);
 }
 
-function AuctionCard({ a, onOpenPhoto }: { a: Auction; onOpenPhoto: (images: string[], i: number) => void }) {
+function AuctionCard({ a, pick, onOpenPhoto }: { a: Auction; pick?: Pick; onOpenPhoto: (images: string[], i: number) => void }) {
 	const [open, setOpen] = useState(false);
 	return (
 		<article className="auction">
@@ -106,6 +140,23 @@ function AuctionCard({ a, onOpenPhoto }: { a: Auction; onOpenPhoto: (images: str
 					{a.distance != null && ` · ${a.distance} km`}
 				</div>
 				<div className="meta">⏰ {endsIn(a.end)}</div>
+				{pick && (
+					<div className="pick">
+						{pick.vale && <strong>✅ Vale a pena: </strong>}
+						{pick.porque}
+						{pick.conteudo && <div>📦 {pick.conteudo}</div>}
+						<div>
+							💶 Mínimo aceite {euro.format(a.min)}
+							{pick.mercado?.tipico
+								? ` · 📊 mercado 2.ª mão ~${euro.format(pick.mercado.tipico)}${pick.mercado.min ? ` (${euro.format(pick.mercado.min)}–${euro.format(pick.mercado.max || 0)})` : ''}`
+								: pick.valor2m
+									? ` · 📊 2.ª mão ~${euro.format(pick.valor2m)} (estimativa)`
+									: ''}
+						</div>
+						{pick.risco && <div>⚠️ {pick.risco}</div>}
+						{pick.loginPending && <div>🔒 Detalhes por login: pendentes</div>}
+					</div>
+				)}
 				<button className="more" onClick={() => setOpen(!open)} aria-expanded={open}>
 					{open ? 'Ver menos ▲' : 'Ver mais ▼'}
 				</button>
@@ -167,7 +218,11 @@ function AuctionCard({ a, onOpenPhoto }: { a: Auction; onOpenPhoto: (images: str
 						<p>
 							Valor base {euro.format(a.base)} · Valor mínimo {euro.format(a.min)}
 						</p>
-						<a className="btn btn-primary btn-sm" href={`https://www.e-leiloes.pt/evento/${a.id}`} target="_blank" rel="noopener noreferrer">
+						<a
+							className="btn btn-primary btn-sm"
+							href={`https://www.e-leiloes.pt/evento/${a.id}`}
+							target="_blank"
+							rel="noopener noreferrer">
 							Abrir no e-leiloes.pt ↗
 						</a>
 					</div>
@@ -218,6 +273,7 @@ export default function App() {
 	const [error, setError] = useState(false);
 	const [filters, setFilters] = useState<Filters>(readFilters);
 	const [shown, setShown] = useState(PAGE);
+	const [picks, setPicks] = useState<Pick[] | null>(null);
 	const [viewer, setViewer] = useState<{ images: string[]; index: number } | null>(null);
 	const sentinel = useRef<HTMLDivElement>(null);
 
@@ -230,13 +286,19 @@ export default function App() {
 			.catch(() => setError(true));
 	};
 	useEffect(load, []);
+	useEffect(() => {
+		fetch(SEL_URL, { cache: 'no-cache' })
+			.then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+			.then((j: { items: Pick[] }) => setPicks(j.items))
+			.catch(() => setPicks([]));
+	}, []);
 
 	const update = (change: Partial<Filters>) => {
 		const next = { ...filters, ...change };
 		setFilters(next);
 		setShown(PAGE);
 		window.scrollTo(0, 0);
-		const p = new URLSearchParams({ t: next.t, km: '' + next.km, s: next.s, q: next.q });
+		const p = new URLSearchParams({ t: next.t, km: '' + next.km, s: next.s, q: next.q, sel: next.sel ? '1' : '0' });
 		window.history.replaceState(window.history.state, '', '#' + p.toString());
 	};
 
@@ -247,12 +309,20 @@ export default function App() {
 
 	const results = useMemo(() => {
 		const q = norm(filters.q.trim());
+		if (filters.sel) {
+			const rank = new Map((picks || []).map((p, i) => [p.id, i]));
+			return open
+				.filter((a) => rank.has(a.id))
+				.filter((a) => !filters.t || a.type === filters.t)
+				.filter((a) => !q || norm(a.title + ' ' + a.place + ' ' + a.description).includes(q))
+				.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
+		}
 		return open
 			.filter((a) => !filters.t || a.type === filters.t)
 			.filter((a) => !filters.km || (a.distance != null && a.distance <= filters.km))
 			.filter((a) => !q || norm(a.title + ' ' + a.place + ' ' + a.description).includes(q))
 			.sort(SORTS[filters.s][1]);
-	}, [open, filters]);
+	}, [open, filters, picks]);
 
 	const typeCounts = useMemo(() => {
 		const counts: { [t: string]: number } = {};
@@ -287,7 +357,10 @@ export default function App() {
 					aria-label="Procurar"
 				/>
 				<div className="chips">
-					<button className={!filters.t ? 'on' : ''} onClick={() => update({ t: '' })}>
+					<button className={filters.sel ? 'on' : ''} onClick={() => update({ sel: !filters.sel, t: '' })}>
+						⭐ Para vocês <small>{(picks || []).length}</small>
+					</button>
+					<button className={!filters.t && !filters.sel ? 'on' : ''} onClick={() => update({ t: '', sel: false })}>
 						Tudo
 					</button>
 					{Object.keys({ ...TYPES, ...typeCounts }).map((t) => (
@@ -296,15 +369,23 @@ export default function App() {
 						</button>
 					))}
 				</div>
-				<div className="selects">
-					<select className="form-select form-select-sm" value={filters.km} onChange={(e) => update({ km: +e.target.value })} aria-label="Distância">
+				<div className="selects" style={filters.sel ? { display: 'none' } : undefined}>
+					<select
+						className="form-select form-select-sm"
+						value={filters.km}
+						onChange={(e) => update({ km: +e.target.value })}
+						aria-label="Distância">
 						{DISTANCES.map((d) => (
 							<option key={d} value={d}>
 								{d ? `Até ${d} km` : 'Qualquer distância'}
 							</option>
 						))}
 					</select>
-					<select className="form-select form-select-sm" value={filters.s} onChange={(e) => update({ s: e.target.value })} aria-label="Ordenar">
+					<select
+						className="form-select form-select-sm"
+						value={filters.s}
+						onChange={(e) => update({ s: e.target.value })}
+						aria-label="Ordenar">
 						{Object.entries(SORTS).map(([k, [label]]) => (
 							<option key={k} value={k}>
 								{label}
@@ -333,7 +414,12 @@ export default function App() {
 					</div>
 				)}
 				{results.slice(0, shown).map((a) => (
-					<AuctionCard key={a.id} a={a} onOpenPhoto={(images, index) => setViewer({ images, index })} />
+					<AuctionCard
+						key={a.id}
+						a={a}
+						pick={(picks || []).find((p) => p.id === a.id)}
+						onOpenPhoto={(images, index) => setViewer({ images, index })}
+					/>
 				))}
 				<div ref={sentinel} />
 			</main>

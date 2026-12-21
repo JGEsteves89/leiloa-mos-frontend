@@ -200,3 +200,6 @@ main {
 .details .extra .docs { font-size: 0.8rem; opacity: 0.8; margin: 0; }
 .details .where { margin: 0.4rem 0; }
 .details .where a, .details .extra a { color: #7fc4ff; }
+
+.pick { background: rgba(255, 193, 7, 0.12); border-left: 3px solid #ffc107; padding: 6px 8px; margin: 6px 0; font-size: 0.85rem; border-radius: 4px; }
+.pick div { margin-top: 2px; }
