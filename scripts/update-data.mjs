@@ -51,6 +51,7 @@ const fromDetail = (it) => ({
 	description: (it.descricao || '').trim(),
 	notes: (it.observacoes || '').trim(), // extra text, e.g. the list of assets in an inheritance
 	images: (it.fotos || []).map((f) => API + f.image),
+	address: [[it.morada, it.moradaNumero, it.moradaAndar].filter(Boolean).join(' '), it.moradaCP, it.moradaConcelho].filter(Boolean).join(', '),
 	lat: num(it.coordenadasLAT),
 	lon: num(it.coordenadasLON),
 });
@@ -71,9 +72,9 @@ await Promise.all(
 	Array.from({ length: CONCURRENCY }, async () => {
 		for (let o; (o = queue.shift()); ) {
 			let entry = known.get(o.referencia);
-			if (!entry || entry.notes === undefined) { // new, or saved before the "notes" field existed
+			if (!entry || entry.notes === undefined || (entry.address === undefined && (entry.type === 'Imóvel' || entry.type === 'Direito'))) { // new, or saved before the "notes"/"address" fields existed
 				try {
-					entry = { ...fromDetail((await get(`Eventos/${o.referencia}/`)).item), firstSeen: entry?.firstSeen || now };
+					entry = { ...fromDetail((await get(`Eventos/${o.referencia}/`)).item), firstSeen: entry?.firstSeen || now, ...(entry?.extra && { extra: entry.extra }) };
 				} catch (err) {
 					failed++;
 					console.warn('Skip', o.referencia, err.message);

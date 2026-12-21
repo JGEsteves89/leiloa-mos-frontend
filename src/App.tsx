@@ -20,9 +20,12 @@ type Auction = {
 	description: string;
 	notes?: string;
 	needsLogin?: boolean;
-	extra?: { read: string; docs: string[]; facts: string[] };
+	address?: string;
+	extra?: { read: string; docs: string[]; facts: string[]; what?: string; buyingFacts?: string[]; props?: { label: string; maps: string }[]; address?: string; maps?: string };
 	images: string[];
 	distance: number | null;
+	lat?: number | null;
+	lon?: number | null;
 	firstSeen: string;
 };
 
@@ -70,6 +73,9 @@ function readFilters(): Filters {
 	return { t: p.get('t') || '', km: p.has('km') ? +p.get('km')! : 50, s: SORTS[p.get('s') || ''] ? p.get('s')! : 'end', q: p.get('q') || '' };
 }
 
+const mapsLink = (a: Auction) =>
+	a.extra?.maps || (a.lat != null && a.lon != null ? `https://www.google.com/maps/search/?api=1&query=${a.lat},${a.lon}` : a.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.address)}` : '');
+
 function Photos({ images, onOpen }: { images: string[]; onOpen: (i: number) => void }) {
 	if (!images.length) return <div className="no-photo">Sem fotos</div>;
 	return (
@@ -112,17 +118,49 @@ function AuctionCard({ a, onOpenPhoto }: { a: Auction; onOpenPhoto: (images: str
 								<p className="text">{a.notes}</p>
 							</>
 						)}
+						{(a.type === 'Imóvel' || a.type === 'Direito') && mapsLink(a) && (
+							<p className="where">
+								📍 {a.extra?.address || a.address || a.place}{' '}
+								<a href={mapsLink(a)} target="_blank" rel="noopener noreferrer">
+									Ver no Google Maps ↗
+								</a>
+							</p>
+						)}
 						{a.extra && (
 							<div className="extra">
+								{(a.extra.what || a.extra.buyingFacts?.length) && (
+									<>
+										<h3>🧾 O que estás a comprar</h3>
+										{a.extra.what && <p>{a.extra.what}</p>}
+										<ul>
+											{(a.extra.buyingFacts || []).map((f) => (
+												<li key={f}>{f}</li>
+											))}
+										</ul>
+									</>
+								)}
 								<h3>📄 Novo: lido dos documentos (só visíveis com login)</h3>
 								<ul>
 									{a.extra.facts.map((f) => (
 										<li key={f}>{f}</li>
 									))}
 								</ul>
-								<p className="docs">
-									Documentos: {a.extra.docs.join(' · ')}. Para os abrir, entre no e-leiloes.pt.
-								</p>
+								{a.extra.props && a.extra.props.length > 0 && (
+									<>
+										<h3>🗺 Onde ficam os bens</h3>
+										<ul>
+											{a.extra.props.map((p) => (
+												<li key={p.maps}>
+													{p.label}{' '}
+													<a href={p.maps} target="_blank" rel="noopener noreferrer">
+														Google Maps ↗
+													</a>
+												</li>
+											))}
+										</ul>
+									</>
+								)}
+								<p className="docs">Documentos: {a.extra.docs.join(' · ')}. Para os abrir, entre no e-leiloes.pt.</p>
 							</div>
 						)}
 						{a.needsLogin && <p className="warn">⚠️ Faltam detalhes: a lista de bens só aparece depois de entrar no e-leiloes.pt.</p>}

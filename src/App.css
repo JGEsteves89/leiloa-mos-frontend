@@ -198,3 +198,5 @@ main {
 .details .extra h3 { margin-top: 0; }
 .details .extra ul { padding-left: 1.1rem; margin-bottom: 0.4rem; }
 .details .extra .docs { font-size: 0.8rem; opacity: 0.8; margin: 0; }
+.details .where { margin: 0.4rem 0; }
+.details .where a, .details .extra a { color: #7fc4ff; }
