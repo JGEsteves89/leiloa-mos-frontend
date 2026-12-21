@@ -1,403 +1,283 @@
 import 'bootstrap/dist/css/bootstrap.min.css';
-import React, { useState, useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Modal } from 'react-bootstrap';
 import './App.css';
 
-//import { Container, Row, Col, Card, Carousel } from 'react-bootstrap';
-import { Card, Row, Col, Navbar, ButtonGroup, Button, Modal, Carousel, Form } from 'react-bootstrap';
+const DATA_URL = process.env.REACT_APP_DATA_URL || 'https://raw.githubusercontent.com/JGEsteves89/leiloa-mos-frontend/main/data/leiloamos.json';
+const PAGE = 20;
 
-const FullScreenImage = ({ imageUrl }: any) => {
-	const [imageOrientation, setImageOrientation] = React.useState('vertical');
-
-	// Check image orientation
-	React.useEffect(() => {
-		const img = new Image();
-		img.onload = () => {
-			setImageOrientation(img.width >= img.height ? 'horizontal' : 'vertical');
-		};
-		img.src = imageUrl;
-	}, [imageUrl]);
-
-	return (
-		<div className={`full-screen-image-container ${imageOrientation}`}>
-			<img src={imageUrl} alt="Full Screen" className="full-screen-image" />
-		</div>
-	);
+type Auction = {
+	id: string;
+	title: string;
+	type: string;
+	subType: string;
+	place: string;
+	start: string;
+	end: string;
+	bid: number;
+	base: number;
+	min: number;
+	description: string;
+	images: string[];
+	distance: number | null;
+	firstSeen: string;
 };
-const CollapsibleSection = ({ title, children }: any) => {
-	const [isOpen, setIsOpen] = useState(false);
 
-	const toggleAccordion = () => {
-		setIsOpen(!isOpen);
-	};
-
-	return (
-		<div style={{ marginBottom: '10px' }}>
-			<div
-				onClick={toggleAccordion}
-				style={{
-					backgroundColor: '#333',
-					color: '#fff',
-					padding: '10px',
-					cursor: 'pointer',
-				}}>
-				{title}
-			</div>
-			{isOpen && (
-				<div
-					style={{
-						backgroundColor: '#333',
-						color: '#fff',
-						padding: '10px',
-					}}>
-					{children}
-				</div>
-			)}
-		</div>
-	);
+const TYPES: { [type: string]: string } = {
+	Imóvel: '🏠 Casas',
+	Veículo: '🚗 Carros',
+	Equipamento: '🔩 Equipamento',
+	Máquina: '🖨 Máquinas',
+	Mobiliário: '🛋 Móveis',
+	Direito: '⚖️ Direitos',
 };
-const ScrollableImageRow = ({ imagesList, height, onClick }: any) => {
+const typeLabel = (t: string) => TYPES[t] || '📦 ' + t;
+
+const SORTS: { [key: string]: [string, (a: Auction, b: Auction) => number] } = {
+	end: ['Acaba primeiro', (a, b) => a.end.localeCompare(b.end)],
+	new: ['Mais recentes', (a, b) => b.firstSeen.localeCompare(a.firstSeen) || b.start.localeCompare(a.start)],
+	price: ['Mais baratos', (a, b) => price(a) - price(b)],
+	near: ['Mais perto', (a, b) => (a.distance ?? 1e9) - (b.distance ?? 1e9)],
+};
+const DISTANCES = [10, 25, 50, 100, 200, 0]; // 0 = all
+
+const euro = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+const price = (a: Auction) => (a.bid > 0 ? a.bid : a.base);
+const norm = (s: string) =>
+	(s || '')
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase();
+
+// Dates from e-leiloes are Portugal local time without a zone; good enough to compare as local time.
+function endsIn(end: string) {
+	const ms = new Date(end).getTime() - Date.now();
+	const date = new Date(end).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' });
+	if (ms < 0) return 'Terminado';
+	const h = Math.floor(ms / 3600000);
+	if (h < 24) return `Termina hoje (${new Date(end).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })})`;
+	const d = Math.round(h / 24);
+	return `Termina em ${d} dia${d > 1 ? 's' : ''} (${date})`;
+}
+
+// Filters live in the address (#t=Imóvel&km=50&s=end&q=casa) so reload and sharing keep them.
+type Filters = { t: string; km: number; s: string; q: string };
+function readFilters(): Filters {
+	const p = new URLSearchParams(window.location.hash.slice(1));
+	return { t: p.get('t') || '', km: p.has('km') ? +p.get('km')! : 50, s: SORTS[p.get('s') || ''] ? p.get('s')! : 'end', q: p.get('q') || '' };
+}
+
+function Photos({ images, onOpen }: { images: string[]; onOpen: (i: number) => void }) {
+	if (!images.length) return <div className="no-photo">Sem fotos</div>;
 	return (
-		<div
-			style={{
-				height: `calc(${height} + ${10 * 2}px)`,
-				overflow: 'auto',
-				whiteSpace: 'nowrap',
-				padding: '10px',
-				alignItems: 'center',
-			}}>
-			{imagesList.map((image: string, index: number) => (
-				<img
-					onClick={() => onClick(index)}
-					key={image}
-					src={image}
-					alt={`${index + 1}`}
-					style={{ height, width: 'auto', marginInline: '0.2rem' }}
-				/>
+		<div className="photos">
+			{images.map((src, i) => (
+				<img key={src} src={src} alt={`Foto ${i + 1}`} loading="lazy" onClick={() => onOpen(i)} />
 			))}
 		</div>
 	);
-};
-const MoneyFormatter = ({ amount, currency }: any) => {
-	// Format the amount as currency using Intl.NumberFormat
-	const formattedAmount = new Intl.NumberFormat('en-US', {
-		style: 'currency',
-		currency: currency,
-	}).format(amount);
+}
 
-	return <span>{formattedAmount}</span>;
-};
-const formatDateDifference = (date1: Date, date2: Date) =>
-	`${Math.floor(Math.abs((date2.getTime() - date1.getTime()) / (1000 * 3600 * 24)))} days ago`;
-
-function AuctionCard({ auction }: any) {
-	const [showImageViewer, setShowImageViewer] = useState(-1);
+function AuctionCard({ a, onOpenPhoto }: { a: Auction; onOpenPhoto: (images: string[], i: number) => void }) {
+	const [open, setOpen] = useState(false);
 	return (
-		<Card
-			style={{
-				backgroundColor: '#333',
-				color: 'white',
-				marginBlock: '0.5rem',
-			}}>
-			<Card.Body>
-				<Card.Title style={{ margin: '0.5rem' }}>{emojiDic[auction.leiloesType] + ' ' + auction.title}</Card.Title>
-				<ScrollableImageRow
-					onClick={(index: number) => setShowImageViewer(showImageViewer === -1 ? index : -1)}
-					imagesList={auction.images}
-					height="150px"
-				/>
-				<Row>
-					<Col>
-						<span>{formatDateDifference(new Date(), new Date(auction.fetched))}</span>
-					</Col>
-					<Col>
-						<MoneyFormatter amount={Math.max(auction.bidActual, auction.bidStart)} currency="EUR" />
-					</Col>
-					<Col>
-						<span>{auction.distance.toFixed(0)}</span>
-						<span>Km</span>
-					</Col>
-				</Row>
-				<CollapsibleSection
-					title={'Details ' + auction.subType}
-					style={{
-						backgroundColor: '#222 !important',
-						color: 'white !important',
-						marginInline: '0.5rem',
-						marginBottom: '0.5rem',
-					}}>
-					<p style={{ textAlign: 'justify' }}>{auction.leiloesDescription}</p>
-					<a href={auction.link} target="_blank" rel="noopener noreferrer">
-						Open website
-					</a>
-				</CollapsibleSection>
-				{showImageViewer !== -1 && (
-					<ImagesViewer images={auction.images} showImageViewer={showImageViewer} setShowImageViewer={setShowImageViewer} />
+		<article className="auction">
+			<Photos images={a.images} onOpen={(i) => onOpenPhoto(a.images, i)} />
+			<div className="auction-body">
+				<div className="auction-type">
+					{typeLabel(a.type)}
+					{a.subType && ' · ' + a.subType}
+				</div>
+				<h2>{a.title}</h2>
+				<div className="price">
+					{euro.format(price(a))} <small>{a.bid > 0 ? 'lance atual' : 'valor base'}</small>
+				</div>
+				<div className="meta">
+					📍 {a.place || 'Sem local'}
+					{a.distance != null && ` · ${a.distance} km`}
+				</div>
+				<div className="meta">⏰ {endsIn(a.end)}</div>
+				<button className="more" onClick={() => setOpen(!open)} aria-expanded={open}>
+					{open ? 'Ver menos ▲' : 'Ver mais ▼'}
+				</button>
+				{open && (
+					<div className="details">
+						<p>{a.description || 'Sem descrição.'}</p>
+						<p>
+							Valor base {euro.format(a.base)} · Valor mínimo {euro.format(a.min)}
+						</p>
+						<a className="btn btn-primary btn-sm" href={`https://www.e-leiloes.pt/evento/${a.id}`} target="_blank" rel="noopener noreferrer">
+							Abrir no e-leiloes.pt ↗
+						</a>
+					</div>
 				)}
-			</Card.Body>
-		</Card>
-	);
-}
-
-const emojiDic: { [id: string]: string } = {
-	Imóvel: '🏠',
-	Veículo: '🚗',
-	Equipamento: '🔩',
-	Máquina: '🖨',
-	Mobiliário: '🛋',
-	Direito: '🧑‍⚖️',
-};
-//className="bg-body-tertiary justify-content-between"
-function MyNavBar({ setTypeFilter, setFilters, filters, currentFilter }: any) {
-	const [buttonOn, setButtonOn] = useState(null);
-	// Sync buttonOn state with currentFilter (especially useful for back/forward navigation)
-	useEffect(() => {
-		setButtonOn(currentFilter);
-	}, [currentFilter]);
-	const TypeButton = ({ type }: any) => {
-		return (
-			<Button
-				style={{ backgroundColor: buttonOn === type ? '#555' : '#333', margin: '0.1rem' }}
-				onClick={() => {
-					setTypeFilter(buttonOn !== type ? type : null);
-					setButtonOn(buttonOn !== type ? type : null);
-				}}>
-				{emojiDic[type]}
-			</Button>
-		);
-	};
-	return (
-		<Navbar sticky="top" bg="dark" data-bs-theme="dark" style={{ display: 'block', minHeight: '10vh' }}>
-			<Row>
-				<Navbar.Brand href="#home">Leiloa-mos</Navbar.Brand>
-			</Row>
-			<Row style={{ marginInline: '0.2rem' }}>
-				<ButtonGroup size="sm">
-					<TypeButton type={'Imóvel'} />
-					<TypeButton type={'Veículo'} />
-					<TypeButton type={'Equipamento'} />
-					<TypeButton type={'Máquina'} />
-					<TypeButton type={'Mobiliário'} />
-					<TypeButton type={'Direito'} />
-				</ButtonGroup>
-				{buttonOn !== null && (
-					<Form>
-						<Form.Group as={Row}>
-							<Form.Label column sm="4">
-								{`Min dist ${filters[buttonOn]} km`}
-							</Form.Label>
-							<Col sm="8">
-								<Form.Range
-									value={filters[buttonOn]}
-									onChange={(e) => {
-										filters[buttonOn] = parseInt(e.target.value);
-										setFilters(filters);
-									}}
-								/>
-							</Col>
-						</Form.Group>
-					</Form>
-				)}
-			</Row>
-		</Navbar>
-	);
-}
-function ImagesViewer({ showImageViewer, setShowImageViewer, images }: any) {
-	const handleClose = () => {
-		setShowImageViewer(-1);
-		window.history.back(); // Go back to the previous state when modal is closed
-	};
-
-	// Handle back button event
-	useEffect(() => {
-		if (showImageViewer !== -1) {
-			// Push a new history state when the modal is shown
-			window.history.pushState(null, '', window.location.href);
-
-			// Handle browser back button to close the modal
-			const handlePopState = () => setShowImageViewer(-1);
-
-			window.addEventListener('popstate', handlePopState);
-
-			// Cleanup event listener on component unmount
-			return () => {
-				window.removeEventListener('popstate', handlePopState);
-			};
-		}
-	}, [showImageViewer, setShowImageViewer]);
-	return (
-		<>
-			<Modal
-				show={showImageViewer !== -1}
-				fullscreen={true}
-				onHide={handleClose}
-				data-bs-theme="dark"
-				style={{ backgroundColor: '#444', color: 'white' }}>
-				<Modal.Header closeButton>
-					<Modal.Title>Images</Modal.Title>
-				</Modal.Header>
-				<Modal.Body>
-					<Carousel interval={null} defaultActiveIndex={showImageViewer}>
-						{images.map((image: any) => (
-							<Carousel.Item key={image}>
-								<div className="imageContainer">
-									<img src={image} alt="Full Screen" className="carouselImage" />
-								</div>
-							</Carousel.Item>
-						))}
-					</Carousel>
-				</Modal.Body>
-			</Modal>
-		</>
-	);
-}
-function App() {
-	const [data, setData] = useState([]);
-	const [cards, setCards] = useState([]);
-	const [sortedCards, setSortedCards] = useState([]);
-	const [loading, setLoading] = useState(false);
-	const [maxInView, setMaxInView] = useState(0);
-	const [lastIndexInView, setLastIndexInView] = useState(0);
-	const [sortAndFilterSettings, setSortAndFilterSettings] = useState({
-		sort: 'fetched',
-		dir: -1,
-		typeFilter: null,
-		filters: {
-			Imóvel: 10,
-			Veículo: 50,
-			Equipamento: 50,
-			Máquina: 50,
-			Mobiliário: 50,
-			Direito: 10,
-		} as { [id: string]: number },
-	});
-	const observer: React.MutableRefObject<any> = useRef(null);
-	const numberOfCards = 4;
-
-	useEffect(() => {
-		setLoading(true);
-		fetch('https://raw.githubusercontent.com/JGEsteves89/leiloa-mos-frontend/main/data/leiloamos.json', { cache: 'no-cache' })
-			.then((res) => res.json())
-			.then((allData) => {
-				console.log('Fetched ', allData.length, 'lots for auction');
-				for (const entry of allData) {
-					entry.images = JSON.parse(entry.images);
-				}
-				setData(allData);
-				setLoading(false);
-			});
-	}, []);
-
-	useEffect(() => {
-		let sorted = [...data];
-		if (sortAndFilterSettings.typeFilter) {
-			sorted = sorted.filter((f: any) => f.leiloesType === sortAndFilterSettings.typeFilter);
-		}
-		if (sortAndFilterSettings.filters) {
-			sorted = sorted.filter((f: any) => f.distance < sortAndFilterSettings.filters[f.leiloesType]);
-		}
-		sorted = sorted.sort((a: any, b: any) =>
-			a[sortAndFilterSettings.sort] > b[sortAndFilterSettings.sort] ? 1 * sortAndFilterSettings.dir : -1 * sortAndFilterSettings.dir
-		);
-		setSortedCards(sorted as any);
-	}, [sortAndFilterSettings, data]);
-
-	useEffect(() => {
-		setLastIndexInView(numberOfCards);
-		setMaxInView(sortedCards.length);
-	}, [sortedCards]);
-
-	useEffect(() => {
-		setCards(sortedCards.slice(0, lastIndexInView));
-	}, [lastIndexInView, sortedCards]);
-
-	// Function to update filter settings and push state to the browser's history
-	const setSortAndFilterSettingsWrapper = (newSettings: any) => {
-		setSortAndFilterSettings(newSettings);
-		// Push new settings into the history
-		window.history.pushState(newSettings, '', window.location.pathname);
-	};
-
-	// Handle back and forward navigation using the browser buttons
-	useEffect(() => {
-		const handlePopState = (event: PopStateEvent) => {
-			if (event.state) {
-				setSortAndFilterSettings(event.state);
-			}
-		};
-
-		// Listen for popstate event to handle back/forward navigation
-		window.addEventListener('popstate', handlePopState);
-
-		// Cleanup event listener when component unmounts
-		return () => {
-			window.removeEventListener('popstate', handlePopState);
-		};
-	}, []);
-
-	useEffect(() => {
-		// Initialize IntersectionObserver
-		observer.current = new IntersectionObserver(
-			(entries) => {
-				const lastEntry = entries[entries.length - 1];
-				if (lastEntry.isIntersecting) {
-					if (lastIndexInView < maxInView) {
-						setLastIndexInView(lastIndexInView + numberOfCards);
-					}
-				}
-			},
-			{
-				root: null,
-				rootMargin: '0px',
-				threshold: 0.1, // Trigger when 10% of card is visible
-			}
-		);
-
-		// Observe the last card
-		if (cards.length > 0) {
-			const lastCard = document.querySelector('.card:last-child');
-			if (lastCard) {
-				observer.current.observe(lastCard);
-			}
-		}
-
-		// Cleanup observer
-		return () => {
-			if (observer.current) {
-				observer.current.disconnect();
-			}
-		};
-	}, [cards]);
-
-	return (
-		<div
-			className="App"
-			style={{
-				backgroundColor: '#444',
-				color: 'white',
-			}}>
-			<MyNavBar
-				setTypeFilter={(typeFilter: any) => setSortAndFilterSettingsWrapper({ ...sortAndFilterSettings, typeFilter })}
-				setFilters={(filters: any) => setSortAndFilterSettings({ ...sortAndFilterSettings, filters })}
-				filters={sortAndFilterSettings.filters}
-				currentFilter = {sortAndFilterSettings.typeFilter}
-			/>
-			<div
-				className="CardsContainer"
-				style={{
-					margin: 'auto',
-					height: '93vh',
-					minWidth: '95vw',
-					display: 'flex',
-					flexDirection: 'column',
-					maxWidth: '95vw',
-					overflowY: 'auto',
-				}}>
-				{cards.map((auction: any) => (
-					<AuctionCard key={auction.id} auction={auction} />
-				))}
 			</div>
+		</article>
+	);
+}
+
+function PhotoViewer({ images, index, onClose }: { images: string[]; index: number; onClose: () => void }) {
+	const [current, setCurrent] = useState(index);
+	// The phone "back" gesture closes the viewer instead of leaving the site.
+	useEffect(() => {
+		window.history.pushState({ viewer: true }, '');
+		const onBack = () => onClose();
+		window.addEventListener('popstate', onBack);
+		return () => window.removeEventListener('popstate', onBack);
+	}, [onClose]);
+	return (
+		<Modal show fullscreen onHide={() => window.history.back()} data-bs-theme="dark" className="viewer">
+			<Modal.Header closeButton closeLabel="Fechar">
+				<Modal.Title>
+					Foto {current + 1} de {images.length}
+				</Modal.Title>
+			</Modal.Header>
+			<Modal.Body>
+				{/* Native swipe: a horizontal strip that snaps to one photo at a time. */}
+				<div
+					className="slides"
+					ref={(el) => {
+						if (el && !el.dataset.ready) {
+							el.dataset.ready = '1';
+							el.scrollLeft = index * el.clientWidth;
+						}
+					}}
+					onScroll={(e) => setCurrent(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
+					{images.map((src) => (
+						<img key={src} src={src} alt="" />
+					))}
+				</div>
+			</Modal.Body>
+		</Modal>
+	);
+}
+
+export default function App() {
+	const [data, setData] = useState<Auction[] | null>(null);
+	const [error, setError] = useState(false);
+	const [filters, setFilters] = useState<Filters>(readFilters);
+	const [shown, setShown] = useState(PAGE);
+	const [viewer, setViewer] = useState<{ images: string[]; index: number } | null>(null);
+	const sentinel = useRef<HTMLDivElement>(null);
+
+	const load = () => {
+		setError(false);
+		setData(null);
+		fetch(DATA_URL, { cache: 'no-cache' })
+			.then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+			.then((list: Auction[]) => setData(list))
+			.catch(() => setError(true));
+	};
+	useEffect(load, []);
+
+	const update = (change: Partial<Filters>) => {
+		const next = { ...filters, ...change };
+		setFilters(next);
+		setShown(PAGE);
+		window.scrollTo(0, 0);
+		const p = new URLSearchParams({ t: next.t, km: '' + next.km, s: next.s, q: next.q });
+		window.history.replaceState(window.history.state, '', '#' + p.toString());
+	};
+
+	const open = useMemo(() => {
+		const now = new Date().toISOString();
+		return (data || []).filter((a) => a.end > now.slice(0, 19));
+	}, [data]);
+
+	const results = useMemo(() => {
+		const q = norm(filters.q.trim());
+		return open
+			.filter((a) => !filters.t || a.type === filters.t)
+			.filter((a) => !filters.km || (a.distance != null && a.distance <= filters.km))
+			.filter((a) => !q || norm(a.title + ' ' + a.place + ' ' + a.description).includes(q))
+			.sort(SORTS[filters.s][1]);
+	}, [open, filters]);
+
+	const typeCounts = useMemo(() => {
+		const counts: { [t: string]: number } = {};
+		for (const a of open) if (!filters.km || (a.distance != null && a.distance <= filters.km)) counts[a.type] = (counts[a.type] || 0) + 1;
+		return counts;
+	}, [open, filters.km]);
+
+	// Show 20 more cards when the end of the list comes into view.
+	useEffect(() => {
+		const el = sentinel.current;
+		if (!el) return;
+		const obs = new IntersectionObserver((e) => e[0].isIntersecting && setShown((n) => n + PAGE), { rootMargin: '600px' });
+		obs.observe(el);
+		return () => obs.disconnect();
+	}, [results]);
+
+	const closeViewer = useMemo(() => () => setViewer(null), []);
+
+	return (
+		<div className="app" data-bs-theme="dark">
+			<header className="top">
+				<div className="title-row">
+					<h1>Leiloa-mos</h1>
+					{data && <span className="count">{results.length} leilões</span>}
+				</div>
+				<input
+					type="search"
+					className="form-control form-control-sm"
+					placeholder="Procurar (ex: moradia, BMW, Esposende)"
+					value={filters.q}
+					onChange={(e) => update({ q: e.target.value })}
+					aria-label="Procurar"
+				/>
+				<div className="chips">
+					<button className={!filters.t ? 'on' : ''} onClick={() => update({ t: '' })}>
+						Tudo
+					</button>
+					{Object.keys({ ...TYPES, ...typeCounts }).map((t) => (
+						<button key={t} className={filters.t === t ? 'on' : ''} onClick={() => update({ t: filters.t === t ? '' : t })}>
+							{typeLabel(t)} <small>{typeCounts[t] || 0}</small>
+						</button>
+					))}
+				</div>
+				<div className="selects">
+					<select className="form-select form-select-sm" value={filters.km} onChange={(e) => update({ km: +e.target.value })} aria-label="Distância">
+						{DISTANCES.map((d) => (
+							<option key={d} value={d}>
+								{d ? `Até ${d} km` : 'Qualquer distância'}
+							</option>
+						))}
+					</select>
+					<select className="form-select form-select-sm" value={filters.s} onChange={(e) => update({ s: e.target.value })} aria-label="Ordenar">
+						{Object.entries(SORTS).map(([k, [label]]) => (
+							<option key={k} value={k}>
+								{label}
+							</option>
+						))}
+					</select>
+				</div>
+			</header>
+
+			<main>
+				{error && (
+					<div className="state">
+						<p>Não foi possível carregar os leilões.</p>
+						<button className="btn btn-primary" onClick={load}>
+							Tentar de novo
+						</button>
+					</div>
+				)}
+				{!data && !error && <div className="state">A carregar leilões…</div>}
+				{data && !results.length && (
+					<div className="state">
+						<p>Nenhum leilão com estes filtros.</p>
+						<button className="btn btn-outline-light btn-sm" onClick={() => update({ t: '', km: 0, q: '' })}>
+							Limpar filtros
+						</button>
+					</div>
+				)}
+				{results.slice(0, shown).map((a) => (
+					<AuctionCard key={a.id} a={a} onOpenPhoto={(images, index) => setViewer({ images, index })} />
+				))}
+				<div ref={sentinel} />
+			</main>
+
+			{viewer && <PhotoViewer images={viewer.images} index={viewer.index} onClose={closeViewer} />}
 		</div>
 	);
 }
-
-export default App;
