@@ -82,7 +82,7 @@ def parse_caderneta(t):
     g = lambda pat, flags=0: (re.search(pat, t, flags) or [None, None])[1]
     urban = "URBANA" in t[:200].upper()
     p = {"kind": "urbano" if urban else "rústico", "artigo": g(r"ARTIGO MATRICIAL\s*(?:N[ºo°])?\s*:?\s*(\d+)")}
-    p["freguesia"] = (g(r"FREGUESIA:\s*\d+\s*-\s*(.+?)\s*(?:SECÇÃO|ARTIGO|\n)", re.S) or "").replace("\n", " ").strip()
+    p["freguesia"] = re.sub(r"^UNI[ÃA]O DAS FREGUESIAS DE\s*", "", (g(r"FREGUESIA:\s*\d+\s*-\s*(.+?)\s*(?:SECÇÃO|ARTIGO MATRICIAL)", re.S) or "").replace("\n", " ").strip(), flags=re.I)
     p["concelho"] = g(r"CONCELHO:\s*\d+\s*-\s*([A-ZÀ-Ü ]+?)\s+FREGUESIA")
     p["desc"] = (g(r"Descrição:\s*(.+?)(?:\nAfecta|\nÁREAS|\nELEMENTOS|\nTITULARES|$)", re.S) or "").replace("\n", " ").strip()
     p["parte"] = g(r"Parte:\s*(\d+/\d+)")
@@ -194,7 +194,7 @@ def build(ref, entry, got):
                     buying.append(f"Valor do bem inteiro {label}: {eur(val)} (só uma parte seria tua).")
     # address and map of the item itself
     parts = [it.get("morada"), it.get("n"), it.get("andar")]
-    addr = ", ".join(str(x) for x in parts if x) + (", " + it["cp"] if it.get("cp") else "") + (", " + it["conc"] if it.get("conc") else "")
+    addr = ", ".join(str(x) for x in parts + [it.get("cp"), it.get("conc")] if x) if it.get("morada") else ""
     coords = f"{it['lat']},{it['lon']}" if it.get("lat") and it.get("lon") else None
     extra = {"read": time.strftime("%Y-%m-%d"), "docs": [k.rsplit(" #", 1)[0] for k in texts], "facts": facts, "props": props,
              "address": addr, "maps": maps(coords or addr), "buyingFacts": buying}
