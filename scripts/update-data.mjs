@@ -84,8 +84,8 @@ await Promise.all(
 			entry.lat = num(o.coordenadasLAT) ?? entry.lat;
 			entry.lon = num(o.coordenadasLON) ?? entry.lon;
 			entry.distance = km(entry.lat, entry.lon);
-			if (needsLogin(entry)) entry.needsLogin = true;
-			else delete entry.needsLogin; // login details (when read later) go in entry.extra and are kept
+			if (needsLogin(entry) && !entry.extra) entry.needsLogin = true;
+			else delete entry.needsLogin; // entry.extra = facts read from the login-only documents (kept by this script, written by the enrich step)
 			result.push(entry);
 		}
 	})

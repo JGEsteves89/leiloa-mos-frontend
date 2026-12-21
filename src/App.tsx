@@ -20,6 +20,7 @@ type Auction = {
 	description: string;
 	notes?: string;
 	needsLogin?: boolean;
+	extra?: { read: string; docs: string[]; facts: string[] };
 	images: string[];
 	distance: number | null;
 	firstSeen: string;
@@ -110,6 +111,19 @@ function AuctionCard({ a, onOpenPhoto }: { a: Auction; onOpenPhoto: (images: str
 								<h3>Mais informação</h3>
 								<p className="text">{a.notes}</p>
 							</>
+						)}
+						{a.extra && (
+							<div className="extra">
+								<h3>📄 Novo: lido dos documentos (só visíveis com login)</h3>
+								<ul>
+									{a.extra.facts.map((f) => (
+										<li key={f}>{f}</li>
+									))}
+								</ul>
+								<p className="docs">
+									Documentos: {a.extra.docs.join(' · ')}. Para os abrir, entre no e-leiloes.pt.
+								</p>
+							</div>
 						)}
 						{a.needsLogin && <p className="warn">⚠️ Faltam detalhes: a lista de bens só aparece depois de entrar no e-leiloes.pt.</p>}
 						<p>

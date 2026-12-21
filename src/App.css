@@ -193,3 +193,8 @@ main {
 .details .text { white-space: pre-line; }
 .details h3 { font-size: 0.95rem; margin: 0.8rem 0 0.3rem; }
 .details .warn { color: #ffc107; font-size: 0.9rem; }
+
+.details .extra { background: #1d3a2a; border-radius: 8px; padding: 0.6rem 0.8rem; margin: 0.6rem 0; }
+.details .extra h3 { margin-top: 0; }
+.details .extra ul { padding-left: 1.1rem; margin-bottom: 0.4rem; }
+.details .extra .docs { font-size: 0.8rem; opacity: 0.8; margin: 0; }
