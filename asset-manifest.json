@@ -1,13 +1,13 @@
 {
   "files": {
-    "main.css": "/leiloa-mos-frontend/static/css/main.ba915f8b.css",
-    "main.js": "/leiloa-mos-frontend/static/js/main.4ece10c6.js",
+    "main.css": "/leiloa-mos-frontend/static/css/main.88997cf9.css",
+    "main.js": "/leiloa-mos-frontend/static/js/main.01a33df7.js",
     "index.html": "/leiloa-mos-frontend/index.html",
-    "main.ba915f8b.css.map": "/leiloa-mos-frontend/static/css/main.ba915f8b.css.map",
-    "main.4ece10c6.js.map": "/leiloa-mos-frontend/static/js/main.4ece10c6.js.map"
+    "main.88997cf9.css.map": "/leiloa-mos-frontend/static/css/main.88997cf9.css.map",
+    "main.01a33df7.js.map": "/leiloa-mos-frontend/static/js/main.01a33df7.js.map"
   },
   "entrypoints": [
-    "static/css/main.ba915f8b.css",
-    "static/js/main.4ece10c6.js"
+    "static/css/main.88997cf9.css",
+    "static/js/main.01a33df7.js"
   ]
 }
