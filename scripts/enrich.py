@@ -110,6 +110,11 @@ def parse_selo(t):
     for m in re.finditer(r"Verba n[ºo°]?:?\s*\d+.*?Tipo:\s*(.+?)\s+Valor Declarado:\s*€?\s*([\d.,]+)(?:.*?Valor de Aquisi[çc][ãa]o:\s*€?\s*([\d.,]+))?(?:.*?Data de Aquisi[çc][ãa]o:\s*(\d{4}))?.*?Descri[çc][ãa]o:\s*([^\n]+)", t, re.S):
         s["verbas"].append({"tipo": m[1], "declarado": m[2], "aquis": m[3], "ano": m[4],
                             "desc": re.sub(r",?\s*com a matr[ií]cula\s+[\w-]+", "", m[5].strip())})   # never keep a licence plate
+    s["imoveis"] = [{"quota": m[1], "tipo": m[2], "artigo": m[3], "freg": m[4].title()} for m in re.finditer(
+        r"Verba n[ºo°]?:?\s*\d+\s*Quota Parte Transmitida:\s*(\d+/\d+)\s*Indicador.*?Tipo de Pr[ée]dio:\s*(R[úu]stico|Urbano)\s*Artigo:\s*(\d+)\s*Freguesia:\s*([A-ZÀ-Ü ]+?)\s*Munic", t, re.S)]
+    s["direitos"] = re.findall(r"Tipo de Direito:\s*(Nua Propriedade|Outros Direitos sobre Im[óo]veis)", t)
+    s["sepulturas"] = len(re.findall(r"Sepultura", t))
+    s["moveis"] = re.findall(r"Outros bens m[óo]veis.*?Descri[çc][ãa]o:\s*([^\n]+)", t, re.S)
     s["rel"] = re.findall(r"parentesco com o autor da transmiss[ãa]o:\s*([A-Za-zÀ-ü ]+?)\s*(?:\n|Quota)", t)
     return s
 
@@ -170,7 +175,21 @@ def build(ref, entry, got):
             dec = num(v["declarado"])
             facts.append(f"Bem declarado na herança: {v['desc']} (valor declarado {eur(dec)}" + (f", comprado em {v['ano']} por {eur(num(v['aquis']))}" if v.get("aquis") else "") + ").")
             assets.append((f"do bem ({v['desc'].split(',')[0].lower()})", dec))
-        if not s["verbas"]:
+        if s.get("imoveis"):
+            from collections import Counter
+            n = len(s["imoveis"])
+            tp = Counter(i["tipo"].lower() for i in s["imoveis"])
+            fr = Counter(i["freg"] for i in s["imoveis"])
+            q = sorted({i["quota"] for i in s["imoveis"]})
+            facts.append(f"A herança tem {n} prédios ({', '.join(f'{v} {k}' for k, v in tp.items())}) em " + " e ".join(f"{k} ({v})" for k, v in fr.items()) +
+                         f". A herança só tem a quota {' / '.join(q)} de cada prédio. Não há valor declarado para os prédios.")
+            for k in fr:
+                props.append({"label": f"Prédios em {k}, {conc}", "maps": maps(f"{k}, {conc}, Portugal")})
+        if s.get("direitos"):
+            facts.append(f"Outros direitos sobre imóveis: {len(s['direitos'])} (nua propriedade vitalícia e " + (f"{s['sepulturas']} sepulturas no cemitério" if s["sepulturas"] else "outros") + ").")
+        if s.get("moveis"):
+            facts.append("Bens móveis: " + "; ".join(m.strip().rstrip(".") for m in s["moveis"]) + ".")
+        if not s["verbas"] and not s.get("imoveis"):
             facts.append("O documento não lista bens (ver a certidão).")
         if s["quotas"]:
             share = share or (s["quotas"][0] if len(set(s["quotas"])) == 1 or len(s["quotas"]) else None)
@@ -180,7 +199,12 @@ def build(ref, entry, got):
             facts.append("Visita com marcação: " + " / ".join(x for x in [v.get("contactoTelemovel"), v.get("contactoEmail")] if x) + ".")
     # what the buyer really gets
     buying = []
-    if entry["type"] == "Direito":
+    estate = [s for s in selo if s.get("imoveis")]
+    if entry["type"] == "Direito" and estate:
+        n = len(estate[0]["imoveis"])
+        buying.append(f"Fração da herança que a executada tem: {share or 'não consta'}.")
+        buying.append(f"A herança tem {n} prédios sem valor declarado nos documentos: não dá para dizer quanto vale a tua parte. Só os bens móveis têm valor (pequeno).")
+    elif entry["type"] == "Direito":
         if share:
             buying.append(f"Fração da herança que a executada tem: {share}.")
             a, b = map(int, share.split("/"))
@@ -198,7 +222,7 @@ def build(ref, entry, got):
     coords = f"{it['lat']},{it['lon']}" if it.get("lat") and it.get("lon") else None
     extra = {"read": time.strftime("%Y-%m-%d"), "docs": [k.rsplit(" #", 1)[0] for k in texts], "facts": facts, "props": props,
              "address": addr, "maps": maps(coords or addr), "buyingFacts": buying}
-    return extra, {"desc": entry["description"][:600], "facts": facts, "buying": buying}
+    return extra, {"desc": entry["description"][:600], "estate_has_real_estate": bool(estate), "facts": facts, "buying": buying}
 
 
 # ---------- 5. one short Haiku sentence ----------
