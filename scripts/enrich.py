@@ -39,15 +39,15 @@ def download(refs):
     for(var ref of %s){var j=await (await fetch('/api/Eventos/'+ref+'/',{headers:{Authorization:tok}})).json();var it=j.item;
       var o={item:{morada:it.morada,n:it.moradaNumero,andar:it.moradaAndar,cp:it.moradaCP,conc:it.moradaConcelho,freg:it.moradaFreguesia,
         lat:it.coordenadasLAT,lon:it.coordenadasLON,visitas:it.visitas,descricao:it.descricao,obs:it.observacoes},docs:[]};
-      for(var a of it.anexos){var r=await fetch('/api/FileOpen?file='+a.anexo+'&embed=true',{headers:{Authorization:tok}});
+      for(var a of (it.anexos||[])){var r=await fetch('/api/FileOpen?file='+a.anexo+'&embed=true',{headers:{Authorization:tok}});
         var b=new Uint8Array(await r.arrayBuffer());var s='';for(var i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));
         o.docs.push({desc:a.descricao,ok:r.status==200,b64:btoa(s)})}
-      out[ref]=o}window.__f=JSON.stringify(out)})();1""" % json.dumps(refs)
+      out[ref]=o}window.__f=JSON.stringify(out)})().catch(e=>{window.__f='ERR '+e});1""" % json.dumps(refs)
     broker.cdp_eval(tab, js)
     for _ in range(60):
         time.sleep(2)
         ok, n = broker.cdp_eval(tab, "window.__f?window.__f.length:0")
-        if ok and n:
+        if ok and n not in ("", "0"):
             break
     n = int(n or 0)
     if not n:
@@ -55,6 +55,8 @@ def download(refs):
     if broker.cdp_eval(tab, "window.__f.slice(0,7)")[1] == "NOLOGIN":
         sys.exit("NOT LOGGED IN: run the e-leiloes.pt login first (see CLAUDE.md)")
     raw = "".join(broker.cdp_eval(tab, f"window.__f.slice({i},{i + 200000})")[1] for i in range(0, n, 200000))
+    if raw.startswith("ERR "):
+        sys.exit("page error: " + raw[:300])
     return json.loads(raw)
 
 

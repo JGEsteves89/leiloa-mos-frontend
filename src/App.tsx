@@ -211,7 +211,7 @@ function AuctionCard({ a, pick, onOpenPhoto }: { a: Auction; pick?: Pick; onOpen
 										</ul>
 									</>
 								)}
-								<p className="docs">Documentos: {a.extra.docs.join(' · ')}. Para os abrir, entre no e-leiloes.pt.</p>
+								{a.extra.docs.length > 0 && <p className="docs">Documentos: {a.extra.docs.join(' · ')}. Para os abrir, entre no e-leiloes.pt.</p>}
 							</div>
 						)}
 						{a.needsLogin && <p className="warn">⚠️ Faltam detalhes: a lista de bens só aparece depois de entrar no e-leiloes.pt.</p>}
