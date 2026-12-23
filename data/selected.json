@@ -1,6 +1,54 @@
 {
- "date": "2026-12-22",
+ "date": "2026-12-23",
  "items": [
+  {
+   "id": "LO1534762026",
+   "added": "2026-12-23",
+   "nota": 3,
+   "vale": false,
+   "porque": "Casa com terreno grande (771 m²) e anexos, em zona rural de Barcelos. Preço mínimo alto para a zona; tem defeitos a verificar.",
+   "conteudo": "Prédio urbano para habitação com logradouro: cave, rés-do-chão, primeiro andar, anexo com garagem e lavandaria, terreno com árvores de fruto. Área de 212 m² de construção.",
+   "valor2m": 220000,
+   "mercado": null,
+   "risco": "Recurso pendente sobre o valor de avaliação; humidade em vários compartimentos; aquecimento a lenha; confirmar no anúncio. Valor de 2.ª mão é uma estimativa grosseira.",
+   "loginPending": false
+  },
+  {
+   "id": "LO1547492026",
+   "added": "2026-12-23",
+   "nota": 3,
+   "vale": false,
+   "porque": "Máquina industrial de embalagem a vácuo; não serve a casa, mas pode ter revenda a pequenos negócios.",
+   "conteudo": "Máquina de vácuo industrial, modelo Boxer/Duo, de 2010, da Termofilm (estado: confirmar no anúncio).",
+   "valor2m": 1000,
+   "mercado": null,
+   "risco": "",
+   "loginPending": false
+  },
+  {
+   "id": "LO1547482026",
+   "added": "2026-12-23",
+   "nota": 3,
+   "vale": false,
+   "porque": "Fatiador de fiambre útil para cozinha ou para revender.",
+   "conteudo": "Máquina para cortar fiambre, marca Fafinog, modelo F275E.",
+   "valor2m": 200,
+   "mercado": null,
+   "risco": "",
+   "loginPending": false
+  },
+  {
+   "id": "LO1547472026",
+   "added": "2026-12-23",
+   "nota": 3,
+   "vale": false,
+   "porque": "Máquina de picar carne em inox, útil para cozinha ou revenda.",
+   "conteudo": "Máquina de picar carne em inox, modelo TC/32 (confirmar no anúncio).",
+   "valor2m": 120,
+   "mercado": null,
+   "risco": "",
+   "loginPending": false
+  },
   {
    "id": "NP1295192026",
    "added": "2026-12-22",
@@ -558,26 +606,6 @@
    "loginPending": false
   },
   {
-   "id": "NP1283442026",
-   "added": "2026-12-21",
-   "nota": 4,
-   "vale": false,
-   "porque": "carro de marca conhecida e preço baixo para um 2007; mas muitos km e mecânica desconhecida",
-   "conteudo": "Citroën C3 de 2007, gasolina, preto, 195.681 km, com uma chave. Estado da mecânica desconhecido.",
-   "valor2m": 2200,
-   "mercado": {
-    "id": "NP1283442026",
-    "modelo": "Citroen C3 1.1 2007",
-    "min": 2500,
-    "tipico": 3000,
-    "max": 4800,
-    "fonte": "Standvirtual, OLX (via AutoUncle), auto.moto.pt, AutoUncle",
-    "nota": "Amostra de 4 anúncios, quilómetros quase sempre não indicados; versão 1.1 gasolina assumida."
-   },
-   "risco": "",
-   "loginPending": false
-  },
-  {
    "id": "NP1283432026",
    "added": "2026-12-21",
    "nota": 4,
@@ -975,18 +1003,6 @@
    "valor2m": 350000,
    "mercado": null,
    "risco": "Venda por processo de execução: visitas só com o agente. Confirmar no anúncio.",
-   "loginPending": false
-  },
-  {
-   "id": "NP1259072026",
-   "added": "2026-12-21",
-   "nota": 3,
-   "vale": false,
-   "porque": "casa perto; preço mínimo alto para a zona",
-   "conteudo": "Moradia com R/C (divisão, casa de banho, garagem), 1.º andar (3 quartos, cozinha, casa de banho, varanda) e anexo, em Touguinha. O tipo diz T2 e o texto diz T3: confirmar no anúncio.",
-   "valor2m": 230000,
-   "mercado": null,
-   "risco": "Venda por processo de inventário (herança): pode demorar. Confirmar no anúncio.",
    "loginPending": false
   },
   {
