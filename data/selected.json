@@ -1,6 +1,26 @@
 {
- "date": "2026-12-23",
+ "date": "2026-12-24",
  "items": [
+  {
+   "id": "NP1295842026",
+   "added": "2026-12-24",
+   "nota": 3,
+   "vale": false,
+   "porque": "Carro familiar de 2012, gasóleo. Mas tem 329 mil km e a mecânica é desconhecida. O preço não é baixo para o modelo.",
+   "conteudo": "Renault Scenic de 2012, gasóleo 1.5, cinzento, 329.107 km, com uma chave. Estado mecânico desconhecido; vendido no estado em que se encontra.",
+   "valor2m": 5000,
+   "mercado": {
+    "id": "NP1295842026",
+    "modelo": "Renault Scénic 1.5 dCi 2012",
+    "min": 6500,
+    "tipico": 8490,
+    "max": 9450,
+    "fonte": "standvirtual, olx, custojusto, carmine, piscapisca, autouncle",
+    "nota": "Mediana de 8 anúncios de 2012 1.5 dCi (preços pedidos, 215 000 a 290 000 km); versão e km do veículo não indicados, assumido 1.5 dCi 110 cv."
+   },
+   "risco": "",
+   "loginPending": false
+  },
   {
    "id": "LO1534762026",
    "added": "2026-12-23",
