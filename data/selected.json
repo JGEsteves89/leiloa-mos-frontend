@@ -1,6 +1,30 @@
 {
- "date": "2026-12-24",
+ "date": "2026-12-25",
  "items": [
+  {
+   "id": "LO1545742026",
+   "added": "2026-12-25",
+   "nota": 3,
+   "vale": false,
+   "porque": "Loja a 1 km de casa; pode servir de negócio ou ser arrendada. Área útil não indicada.",
+   "conteudo": "Fração de rés do chão para comércio (restauração, café, snack-bar, salão de chá, escritórios ou profissão liberal), com logradouro de 136 m2 e entrada pela Rua São João de Deus, Apúlia e Fão. Área útil: confirmar no anúncio.",
+   "valor2m": 80000,
+   "mercado": null,
+   "risco": "",
+   "loginPending": false
+  },
+  {
+   "id": "LO1545762026",
+   "added": "2026-12-25",
+   "nota": 3,
+   "vale": false,
+   "porque": "T3 com garagem, a 1 km de casa, bom para família. Preço mínimo não é claramente baixo para a zona.",
+   "conteudo": "Apartamento T3 no 1.º andar, com garagem individual no rés do chão, na Rua São João de Deus, Apúlia e Fão. Área útil: confirmar no anúncio.",
+   "valor2m": 150000,
+   "mercado": null,
+   "risco": "",
+   "loginPending": false
+  },
   {
    "id": "NP1295842026",
    "added": "2026-12-24",
@@ -842,26 +866,6 @@
    "conteudo": "Sofá de 4 lugares, sala de jantar (mesa, 6 cadeiras e móvel), móvel de TV, cama de casal, mobília de quarto (cama, mesa de cabeceira, roupeiro, cómoda) e 3 televisões LCD (LG e Hisense). Estado não indicado.",
    "valor2m": 600,
    "mercado": null,
-   "risco": "",
-   "loginPending": false
-  },
-  {
-   "id": "NP1260312026",
-   "added": "2026-12-21",
-   "nota": 4,
-   "vale": false,
-   "porque": "carro de família de 2015; preço abaixo do valor normal",
-   "conteudo": "Peugeot 308 de 2015, gasóleo, branco, matrícula AB-26-QL. A descrição também diz modelo L: confirmar no anúncio. Km não indicados.",
-   "valor2m": 8000,
-   "mercado": {
-    "id": "NP1260312026",
-    "modelo": "Peugeot 308 2015",
-    "min": 7590,
-    "tipico": 8990,
-    "max": 9500,
-    "fonte": "Standvirtual, auto.pt",
-    "nota": "Assumido 1.6 HDi/BlueHDi (versão exata não indicada); km do teu carro não indicado; preços pedidos de anúncios com 122.000 a 258.000 km, sem OLX."
-   },
    "risco": "",
    "loginPending": false
   },
