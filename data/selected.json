@@ -1,6 +1,54 @@
 {
- "date": "2026-12-27",
+ "date": "2026-12-28",
  "items": [
+  {
+   "id": "LO1547122026",
+   "added": "2026-12-28",
+   "nota": 3,
+   "vale": false,
+   "porque": "Terreno grande (21.000 m²) e perto, mas é mato de bravio e está em inventário.",
+   "conteudo": "Prédio rústico de cultura de bravio, com 21.000 m², em Balazar (Póvoa de Varzim), à venda em processo de inventário. O texto também fala de prédio urbano: confirmar no anúncio.",
+   "valor2m": 40000,
+   "mercado": null,
+   "risco": "Herança em inventário: venda feita pelo tribunal. Valor de 2.ª mão é estimativa grosseira. Confirmar uso e estado no anúncio.",
+   "loginPending": false
+  },
+  {
+   "id": "LO1546882026",
+   "added": "2026-12-28",
+   "nota": 3,
+   "vale": false,
+   "porque": "Casa grande (T6+) com logradouro e preço baixo para a zona, mas em muito mau estado.",
+   "conteudo": "Casa de rés do chão e 1.º andar com logradouro, em Aldeia (Navió, Ponte de Lima), em muito mau estado, à venda em processo de inventário.",
+   "valor2m": 60000,
+   "mercado": null,
+   "risco": "Muito mau estado e inventário: obras grandes e caras. Valor de 2.ª mão é estimativa grosseira. Confirmar no anúncio.",
+   "loginPending": false
+  },
+  {
+   "id": "LO1546892026",
+   "added": "2026-12-28",
+   "nota": 3,
+   "vale": false,
+   "porque": "Terreno barato e perto, para cultivo. Área não indicada.",
+   "conteudo": "Leira de cultivo em Campo de Flores (Navió e Vitorino de Piães, Ponte de Lima), à venda em processo de inventário. Área não indicada: confirmar no anúncio.",
+   "valor2m": null,
+   "mercado": null,
+   "risco": "Herança em inventário e omisso na Conservatória do Registo Predial: difícil de vender. Confirmar área no anúncio.",
+   "loginPending": false
+  },
+  {
+   "id": "LO1546912026",
+   "added": "2026-12-28",
+   "nota": 3,
+   "vale": false,
+   "porque": "Terreno barato e perto, para cultivo. Área não indicada.",
+   "conteudo": "Campo de cultivo em Campo D'Agra (Navió e Vitorino de Piães, Ponte de Lima), à venda em processo de inventário. Área não indicada: confirmar no anúncio.",
+   "valor2m": null,
+   "mercado": null,
+   "risco": "Herança em inventário e omisso na Conservatória do Registo Predial: difícil de vender. Confirmar área no anúncio.",
+   "loginPending": false
+  },
   {
    "id": "LO1545742026",
    "added": "2026-12-25",
