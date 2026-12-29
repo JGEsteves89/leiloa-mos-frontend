@@ -1,5 +1,5 @@
 {
- "date": "2026-12-28",
+ "date": "2026-12-29",
  "items": [
   {
    "id": "LO1547122026",
@@ -386,26 +386,6 @@
    "conteudo": "Lote de equipamento de oficina (verbas 1 a 14): dois elevadores de carros (2500 e 2700 kg), máquina de montar pneus, máquina de calibrar pneus, equipamento de focagem de faróis, máquina de diagnóstico, gerador a gasolina de 2015 e ferramentas.",
    "valor2m": 5000,
    "mercado": null,
-   "risco": "",
-   "loginPending": false
-  },
-  {
-   "id": "NP1288902026",
-   "added": "2026-12-21",
-   "nota": 4,
-   "vale": true,
-   "porque": "carro de 2016 com preço muito baixo; mas muitos km",
-   "conteudo": "Citroën C1 de 2016, matrícula 84-RH-52, cerca de 200.000 km, estado razoável. O texto diz gasóleo: confirmar no anúncio.",
-   "valor2m": 3000,
-   "mercado": {
-    "id": "NP1288902026",
-    "modelo": "Citroën C1 2016",
-    "min": 4863,
-    "tipico": 8900,
-    "max": 9500,
-    "fonte": "Auto SAPO, Trovit, AutoUncle (standvirtual sem preço nos resultados)",
-    "nota": "O C1 de 2016 não tem versão a gasóleo; usei 1.0 VTi a gasolina, 58.000 a 130.000 km. Com cerca de 200.000 km o preço deve ser mais baixo."
-   },
    "risco": "",
    "loginPending": false
   },
