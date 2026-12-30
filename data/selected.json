@@ -1,6 +1,18 @@
 {
- "date": "2026-12-29",
+ "date": "2026-12-30",
  "items": [
+  {
+   "id": "NP1296902026",
+   "added": "2026-12-30",
+   "nota": 4,
+   "vale": true,
+   "porque": "Carrinha Hyundai H1 de 2017, marca conhecida, com preço mínimo muito baixo para o modelo. Confirmar no anúncio o estado do veículo e a penhora.",
+   "conteudo": "Veículo Hyundai H1 com 329607 km, registo de propriedade de 2017, vendido no estado físico, jurídico e documental em que se encontra. Há registo de penhora a favor da exequente.",
+   "valor2m": 8000,
+   "mercado": null,
+   "risco": "",
+   "loginPending": false
+  },
   {
    "id": "LO1547122026",
    "added": "2026-12-28",
@@ -634,18 +646,6 @@
    "loginPending": false
   },
   {
-   "id": "NP1286592026",
-   "added": "2026-12-21",
-   "nota": 4,
-   "vale": false,
-   "porque": "elevador de carros: útil para oficina ou revenda; preço baixo",
-   "conteudo": "Elevador hidráulico de viaturas e caldeira de aquecimento. Estado não descrito: confirmar no anúncio.",
-   "valor2m": 1200,
-   "mercado": null,
-   "risco": "",
-   "loginPending": false
-  },
-  {
    "id": "NP1281452026",
    "added": "2026-12-21",
    "nota": 4,
@@ -674,26 +674,6 @@
    "conteudo": "Mesa de sala em madeira maciça, com dois pés, cerca de 1,60 x 0,80 m, e seis cadeiras de pés em madeira clara com assento castanho escuro, em razoável estado.",
    "valor2m": 250,
    "mercado": null,
-   "risco": "",
-   "loginPending": false
-  },
-  {
-   "id": "NP1283432026",
-   "added": "2026-12-21",
-   "nota": 4,
-   "vale": false,
-   "porque": "moto de 2023 com poucos km; preço baixo",
-   "conteudo": "Moto Honda JC84, 2023, gasolina, branca, matrícula BC-48-QQ, 7.962 km. Está em Matosinhos (Manheim).",
-   "valor2m": 1900,
-   "mercado": {
-    "id": "NP1283432026",
-    "modelo": "Honda JC84 2023 (scooter 125cc, modelo não confirmado)",
-    "min": 2750,
-    "tipico": 2800,
-    "max": 2990,
-    "fonte": "Standvirtual, OLX, auto.moto.pt",
-    "nota": "Código JC84 não encontrado na web; preços de PCX 125 2023 usadas (8 000 a 21 000 km) assumidos como referência."
-   },
    "risco": "",
    "loginPending": false
   },
@@ -1171,18 +1151,6 @@
    "valor2m": 220000,
    "mercado": null,
    "risco": "Sem fotos do interior e preço mínimo alto. Confirmar estado e encargos no processo antes de propor.",
-   "loginPending": false
-  },
-  {
-   "id": "NP1262122026",
-   "added": "2026-12-21",
-   "nota": 3,
-   "vale": false,
-   "porque": "casa grande com terreno; preço perto do normal para a zona",
-   "conteudo": "Casa de rés do chão com 6 divisões, terreno de 1200 m2 e 200 m2 cobertos, Rua da Mó 157, Balugães (Barcelos). Venda em inventário.",
-   "valor2m": 230000,
-   "mercado": null,
-   "risco": "O anúncio diz que tem sinais de humidade junto ao chão. Venda em inventário: pode demorar.",
    "loginPending": false
   },
   {
