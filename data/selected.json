@@ -1,6 +1,94 @@
 {
- "date": "2026-12-30",
+ "date": "2026-12-31",
  "items": [
+  {
+   "id": "NP1297152026",
+   "added": "2026-12-31",
+   "nota": 4,
+   "vale": false,
+   "porque": "Mota de 2023 com pouco uso (7.962 km) e preço de entrada baixo para o ano; boa para deslocações.",
+   "conteudo": "Motociclo Honda JC84 de 2023, a gasolina, branco, com 7.962 km, em Matosinhos. Tipo exato (moto ou scooter): confirmar no anúncio.",
+   "valor2m": 2000,
+   "mercado": null,
+   "risco": "",
+   "loginPending": false
+  },
+  {
+   "id": "LO1548542026",
+   "added": "2026-12-31",
+   "nota": 3,
+   "vale": false,
+   "porque": "Máquinas de costura industriais e mesas: útil para quem faz costura ou revende; preço de entrada razoável.",
+   "conteudo": "Lote de equipamento de confeção: cerca de 20 máquinas de costura e corte (várias marcas, como JUKI, YAMATO e SEWMAQ), máquinas de pregar botões e molas, 19 mesas, cerca de 40 carrinhos e cadeiras. Lista exata: confirmar no anúncio.",
+   "valor2m": 10000,
+   "mercado": null,
+   "risco": "",
+   "loginPending": false
+  },
+  {
+   "id": "LO1549142026",
+   "added": "2026-12-31",
+   "nota": 3,
+   "vale": false,
+   "porque": "Carrinha a gasóleo para mudanças ou trabalho; preço normal para 277 mil km. Ano a confirmar.",
+   "conteudo": "Carrinha Ford Transit a gasóleo, matrícula 28-LG-42, com 277.620 km, em razoável estado. Ano não indicado: confirmar no anúncio.",
+   "valor2m": 5500,
+   "mercado": {
+    "id": "LO1549142026",
+    "modelo": "Ford Transit 2015",
+    "min": 7900,
+    "tipico": 14900,
+    "max": 19450,
+    "fonte": "Standvirtual, auto.moto.pt, AutoUncle",
+    "nota": "Versão 2.2 TDCi assumida; 277.620 km é muito acima dos anúncios usados (min 7.900 € com 170.000 km; 14.900 € com 207.085 km; 19.450 € com 100.000 km), por isso o preço real tende a ser mais baixo."
+   },
+   "risco": "",
+   "loginPending": false
+  },
+  {
+   "id": "NP1297222026",
+   "added": "2026-12-31",
+   "nota": 3,
+   "vale": false,
+   "porque": "Terreno com vinha a 25 km; preço inicial razoável, mas a herança parada pode atrasar tudo.",
+   "conteudo": "Prédio rústico com videiras em ramada, 'Campo da Feitosa', em Sezures (Famalicão). Está em processo de inventário. Área não indicada: confirmar no anúncio.",
+   "valor2m": null,
+   "mercado": null,
+   "risco": "Processo de inventário (herança): a venda pode demorar anos e pode haver outros herdeiros. Confirmar no anúncio se a compra dá a propriedade toda. Não gastar muito sem certeza.",
+   "loginPending": false
+  },
+  {
+   "id": "NP1297132026",
+   "added": "2026-12-31",
+   "nota": 3,
+   "vale": false,
+   "porque": "Carro de 2018 a gasóleo com preço baixo para o ano; km altos, mas serve para uso diário.",
+   "conteudo": "Renault modelo 'R' de 2018, a gasóleo (motor K9K), branco, 261.107 km. Está em Matosinhos. Modelo exato: confirmar no anúncio.",
+   "valor2m": 5000,
+   "mercado": {
+    "id": "NP1297132026",
+    "modelo": "Renault Clio IV 1.5 dCi 2018",
+    "min": 7500,
+    "tipico": 9250,
+    "max": 11900,
+    "fonte": "OLX, CustoJusto, AutoUncle, auto.moto.pt",
+    "nota": "'Renault R' não existe; assumi Clio IV 1.5 dCi (motor K9K608) de 2018, km e acabamento desconhecidos. Standvirtual não confirmado."
+   },
+   "risco": "",
+   "loginPending": false
+  },
+  {
+   "id": "LO1545422026",
+   "added": "2026-12-31",
+   "nota": 3,
+   "vale": false,
+   "porque": "Lote misto de restauração: forno, frigoríficos e máquina de louça. Útil para cozinha; para casa, só as mesas e cadeiras.",
+   "conteudo": "Equipamento de restaurante do auto de penhora: 10 mesas, 26 cadeiras vermelhas, balcões refrigerados (Frioteca), forno industrial (Magnus), frigorífico inox, fogão, fritadeira, grelhador, arca frigorífica (Somofril), máquina de louça (Frisinde) e caixa registadora Partner.",
+   "valor2m": 9000,
+   "mercado": null,
+   "risco": "",
+   "loginPending": false
+  },
   {
    "id": "NP1296902026",
    "added": "2026-12-30",
