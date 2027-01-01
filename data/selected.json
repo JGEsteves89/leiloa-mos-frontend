@@ -1,5 +1,5 @@
 {
- "date": "2026-12-31",
+ "date": "2027-01-01",
  "items": [
   {
    "id": "NP1297152026",
@@ -1111,18 +1111,6 @@
    "valor2m": 55000,
    "mercado": null,
    "risco": "Confirmar se está vazio e em que estado. Verificar como se faz a entrega.",
-   "loginPending": false
-  },
-  {
-   "id": "NP1263762026",
-   "added": "2026-12-21",
-   "nota": 3,
-   "vale": false,
-   "porque": "casa grande com terreno; preço muito alto para o que é",
-   "conteudo": "Casa de R/C e andar (T4) em Arcozelo, com prédio rústico (terreno agrícola) em Vila Boa, Barcelos. Vende-se o conjunto dos dois prédios.",
-   "valor2m": 350000,
-   "mercado": null,
-   "risco": "Venda por processo de execução: visitas só com o agente. Confirmar no anúncio.",
    "loginPending": false
   },
   {
